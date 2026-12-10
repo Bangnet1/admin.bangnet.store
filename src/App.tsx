@@ -7,7 +7,7 @@ const supabaseKey=import.meta.env.VITE_SUPABASE_ANON_KEY as string|undefined;
 const db=supabaseUrl&&supabaseKey?createClient(supabaseUrl,supabaseKey):null;
 const ADMIN_EMAIL="bangunwicaksono553@gmail.com";
 type Product={id:number;name:string;category:string;description:string;price:number;cost:number;stock:number;image_url:string|null;duration_days:number;archived:boolean;created_at:string};
-type Order={id:string;order_code:string;customer_name:string;customer_phone:string;items:any[];subtotal:number;total_amount:number;status:string;payment_type:string|null;created_at:string;paid_at:string|null;fulfillment_status:string};
+type Order={id:string;order_code:string;customer_name:string;customer_phone:string;items:any[];subtotal:number;total_amount:number;status:string;payment_type:string|null;payment_provider?:string|null;created_at:string;paid_at:string|null;fulfillment_status:string};
 type Tab="overview"|"products"|"orders";
 const money=(v:number)=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(v||0));
 const date=(v:string)=>new Date(v).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"});
