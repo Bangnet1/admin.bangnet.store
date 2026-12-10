@@ -14,3 +14,6 @@ jobs:
           node-version: 20
       - run: npm install
       - run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://wectusglyacjqtapyvpr.supabase.co
+          VITE_SUPABASE_ANON_KEY: sb_publishable_0uDuEdDgIlOFCW23e_-o9g_RadhCYus
