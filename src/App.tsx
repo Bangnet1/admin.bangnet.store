@@ -4,7 +4,7 @@ import { Activity, AlertCircle, ArrowDownToLine, ArrowUpRight, BadgeCheck, BarCh
 
 const supabaseUrl=import.meta.env.VITE_SUPABASE_URL as string|undefined;
 const supabaseKey=import.meta.env.VITE_SUPABASE_ANON_KEY as string|undefined;
-const db=supabaseUrl&&supabaseKey?createClient(supabaseUrl,supabaseKey):null;
+const db=supabaseUrl&&supabaseKey?createClient(supabaseUrl,supabaseKey,{auth:{storage:typeof window!=="undefined"?window.localStorage:undefined,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
 const ADMIN_EMAIL="bangunwicaksono553@gmail.com";
 type ProductVariant={id:string;name:string;description?:string;duration_days:number|string;price:number|string;cost:number|string;stock:number|string};
 type Product={id:number;name:string;category:string;variant?:string|null;variants?:ProductVariant[]|null;description:string;price:number;cost:number;stock:number;image_url:string|null;duration_days:number;archived:boolean;created_at:string};
