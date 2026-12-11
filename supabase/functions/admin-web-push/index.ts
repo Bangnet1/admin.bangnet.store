@@ -6,29 +6,28 @@ const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,
 Deno.serve(async req=>{
   if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
   if(req.method!=="POST")return json({error:"Method not allowed"},405);
-  const secret=Deno.env.get("ADMIN_PUSH_WEBHOOK_SECRET");
-  if(!secret||req.headers.get("x-admin-push-secret")!==secret)return json({error:"Unauthorized"},401);
-  const publicKey=Deno.env.get("VAPID_PUBLIC_KEY"),privateKey=Deno.env.get("VAPID_PRIVATE_KEY"),subject=Deno.env.get("VAPID_SUBJECT")||"mailto:admin@bangnet.store";
-  if(!publicKey||!privateKey)return json({error:"VAPID keys are not configured"},500);
   let event:any;try{event=await req.json()}catch{return json({error:"Invalid JSON"},400)}
   if(event?.table!=="store_orders"||!["INSERT","UPDATE"].includes(event.type))return json({ignored:true});
-  const record=event.record||{},old=event.old_record||{};
-  let title="",body="";
-  if(event.type==="INSERT"){title="Pesanan baru masuk";body=(record.order_code||"Pesanan baru")+" · "+(record.customer_name||"Pelanggan")}
-  else if(record.payment_proof_path&&record.payment_proof_path!==old.payment_proof_path){title="Bukti pembayaran masuk";body=(record.order_code||"Pesanan")+" · Menunggu verifikasi admin"}
-  else return json({ignored:true});
-  const url=Deno.env.get("SUPABASE_URL")!;
-  const keys=JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")||"{}"),secretKey=keys.default;
-  if(!secretKey)return json({error:"Supabase secret API key unavailable"},500);
-  const supabase=createClient(url,secretKey,{auth:{persistSession:false,autoRefreshToken:false}});
+  const url=Deno.env.get("SUPABASE_URL");
+  const publicKey=Deno.env.get("VAPID_PUBLIC_KEY");
+  const privateKey=Deno.env.get("VAPID_PRIVATE_KEY");
+  const subject=Deno.env.get("VAPID_SUBJECT")||"mailto:admin@bangnet.store";
+  const keyBundle=Deno.env.get("SUPABASE_SECRET_KEYS");
+  const serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||(keyBundle?JSON.parse(keyBundle).default:undefined);
+  if(!url||!serviceKey||!publicKey||!privateKey)return json({error:"Push function secrets are not fully configured"},500);
+  const supabase=createClient(url,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}});
+  const {data:expectedSecret,error:secretError}=await supabase.rpc("admin_push_get_webhook_secret");
+  if(secretError||!expectedSecret||req.headers.get("x-admin-push-secret")!==expectedSecret)return json({error:"Unauthorized"},401);
+  const title=typeof event.title==="string"?event.title:(event.type==="INSERT"?"Pesanan baru masuk":"Bukti pembayaran masuk");
+  const body=typeof event.body==="string"?event.body:"Ada aktivitas baru pada pesanan.";
+  webpush.setVapidDetails(subject,publicKey,privateKey);
   const {data:subs,error}=await supabase.from("admin_push_subscriptions").select("id,endpoint,p256dh,auth");
   if(error)return json({error:"Could not load subscriptions"},500);
-  webpush.setVapidDetails(subject,publicKey,privateKey);
-  const payload=JSON.stringify({title,body,url:"/",tag:"bangnet-"+(event.type==="INSERT"?"new-order":"payment-proof")});
-  let sent=0,removed=0;
+  const payload=JSON.stringify({title,body,url:"/index.html#orders",tag:"bangnet-"+(event.type==="INSERT"?"new-order":"payment-proof")});
+  let sent=0,removed=0,failed=0;
   await Promise.all((subs||[]).map(async sub=>{
     try{await webpush.sendNotification({endpoint:sub.endpoint,keys:{p256dh:sub.p256dh,auth:sub.auth}},payload);sent++}
-    catch(error:any){if(error?.statusCode===404||error?.statusCode===410){await supabase.from("admin_push_subscriptions").delete().eq("id",sub.id);removed++}}
+    catch(error:any){if(error?.statusCode===404||error?.statusCode===410){await supabase.from("admin_push_subscriptions").delete().eq("id",sub.id);removed++}else failed++}
   }));
-  return json({sent,removed});
+  return json({sent,removed,failed});
 });
