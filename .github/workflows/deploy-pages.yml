@@ -24,6 +24,7 @@ jobs:
         env:
           VITE_SUPABASE_URL: https://wectusglyacjqtapyvpr.supabase.co
           VITE_SUPABASE_ANON_KEY: sb_publishable_0uDuEdDgIlOFCW23e_-o9g_RadhCYus
+          VITE_VAPID_PUBLIC_KEY: ${{ secrets.VITE_VAPID_PUBLIC_KEY }}
       - name: Preserve custom domain
         run: cp CNAME dist/CNAME
       - uses: actions/configure-pages@v5
