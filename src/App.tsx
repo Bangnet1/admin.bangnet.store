@@ -43,6 +43,7 @@ export default function App(){
   return()=>{window.clearInterval(fallback);void db.removeChannel(channel)};
  },[isAdmin,loadOrders]);
  useEffect(()=>{const syncTabFromHash=()=>{const hash=window.location.hash.replace(/^#\/?/,"").split(/[?&]/)[0];if(hash==="overview"||hash==="products"||hash==="orders"||hash==="customers")setTab(hash)};window.addEventListener("hashchange",syncTabFromHash);return()=>window.removeEventListener("hashchange",syncTabFromHash)},[]);
+ useEffect(()=>{const onWorkerMessage=(event:MessageEvent)=>{if(event.data?.type==="BANGNET_NAVIGATE"&&event.data?.tab==="orders"){window.history.replaceState(null,"", "/#orders");setTab("orders");setMobileNav(false);void loadOrders()}};navigator.serviceWorker?.addEventListener("message",onWorkerMessage);return()=>navigator.serviceWorker?.removeEventListener("message",onWorkerMessage)},[loadOrders]);
  useEffect(()=>{try{localStorage.setItem("bangnet_admin_last_tab",tab)}catch{}},[tab]);
  const active=products.filter(p=>!p.archived),out=active.filter(p=>p.stock===0).length,low=active.filter(p=>p.stock>0&&p.stock<=5).length;
  const paidOrders=orders.filter(o=>o.status==="paid");
