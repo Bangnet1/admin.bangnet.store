@@ -1,5 +1,5 @@
-const CACHE_NAME = "bangnet-admin-v2";
-const APP_SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icons/bangnet-pwa.svg"];
+const CACHE_NAME = "bangnet-admin-v3";
+const APP_SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icons/icon-192.png"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
   self.skipWaiting();
