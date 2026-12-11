@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "Bangnet Store Admin",
+  "short_name": "Bangnet Admin",
+  "description": "Dashboard administrasi Bangnet Store.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#123d69",
+  "icons": [
+    { "src": "/icons/bangnet-pwa.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
