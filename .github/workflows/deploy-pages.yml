@@ -26,7 +26,7 @@ jobs:
           const fs = require('fs');
           const sharp = require('sharp');
           const svg = fs.readFileSync('public/icons/bangnet-pwa.svg', 'utf8');
-          const match = svg.match(/data:image\\/jpeg;base64,([^"]+)/);
+          const match = svg.match(/data:image\/jpeg;base64,([^"]+)/);
           if (!match) throw new Error('Embedded Bangnet JPEG logo was not found in bangnet-pwa.svg');
           const source = Buffer.from(match[1], 'base64');
           Promise.all([
