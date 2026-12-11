@@ -1,0 +1,4 @@
+self.addEventListener("push",event=>{let data={title:"Bangnet Store Admin",body:"Ada aktivitas baru pada toko.",url:"/"};try{if(event.data)data={...data,...event.data.json()}}catch{}event.waitUntil(self.registration.showNotification(data.title||"Bangnet Store Admin",{body:data.body||"Ada aktivitas baru.",icon:"/icon-192.svg",badge:"/icon-192.svg",tag:data.tag||"bangnet-store-event",renotify:true,data:{url:data.url||"/"}}))});
+self.addEventListener("notificationclick",event=>{event.notification.close();const target=new URL(event.notification.data?.url||"/",self.location.origin).href;event.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(list=>{for(const client of list){if(new URL(client.url).origin===self.location.origin){client.navigate(target);return client.focus()}}return clients.openWindow(target)}))});
+self.addEventListener("install",()=>self.skipWaiting());
+self.addEventListener("activate",event=>event.waitUntil(self.clients.claim()));
