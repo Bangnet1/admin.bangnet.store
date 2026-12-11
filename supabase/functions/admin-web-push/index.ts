@@ -9,15 +9,20 @@ Deno.serve(async req=>{
   let event:any;try{event=await req.json()}catch{return json({error:"Invalid JSON"},400)}
   if(event?.table!=="store_orders"||!["INSERT","UPDATE"].includes(event.type))return json({ignored:true});
   const url=Deno.env.get("SUPABASE_URL");
-  const publicKey=Deno.env.get("VAPID_PUBLIC_KEY");
-  const privateKey=Deno.env.get("VAPID_PRIVATE_KEY");
-  const subject=Deno.env.get("VAPID_SUBJECT")||"mailto:admin@bangnet.store";
-  const keyBundle=Deno.env.get("SUPABASE_SECRET_KEYS");
-  const serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||(keyBundle?JSON.parse(keyBundle).default:undefined);
-  if(!url||!serviceKey||!publicKey||!privateKey)return json({error:"Push function secrets are not fully configured"},500);
+  const keys=JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")||"{}");
+  const serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||keys.default;
+  if(!url||!serviceKey)return json({error:"Supabase service credentials unavailable"},500);
   const supabase=createClient(url,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}});
-  const {data:expectedSecret,error:secretError}=await supabase.rpc("admin_push_get_webhook_secret");
-  if(secretError||!expectedSecret||req.headers.get("x-admin-push-secret")!==expectedSecret)return json({error:"Unauthorized"},401);
+  const [secretResult,configResult]=await Promise.all([
+    supabase.rpc("admin_push_get_webhook_secret"),
+    supabase.rpc("admin_push_get_vapid_config")
+  ]);
+  const expectedSecret=secretResult.data;
+  if(secretResult.error||!expectedSecret||req.headers.get("x-admin-push-secret")!==expectedSecret)return json({error:"Unauthorized"},401);
+  if(configResult.error||!configResult.data?.publicKey||!configResult.data?.privateKey)return json({error:"VAPID configuration unavailable"},500);
+  const publicKey=configResult.data.publicKey as string;
+  const privateKey=configResult.data.privateKey as string;
+  const subject=configResult.data.subject||"mailto:admin@bangnet.store";
   const title=typeof event.title==="string"?event.title:(event.type==="INSERT"?"Pesanan baru masuk":"Bukti pembayaran masuk");
   const body=typeof event.body==="string"?event.body:"Ada aktivitas baru pada pesanan.";
   webpush.setVapidDetails(subject,publicKey,privateKey);
