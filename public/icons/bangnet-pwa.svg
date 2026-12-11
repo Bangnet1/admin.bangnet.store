@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="72" fill="#fff"/>
+<g transform="translate(30 72)">
+<path d="M93 147C112 91 169 61 226 74c36-54 110-69 164-34 25 16 43 41 51 69 51 5 89 47 89 98 0 53-43 96-96 96H167c-54 0-98-43-98-97 0-25 9-47 24-65Z" transform="translate(-45 -36) scale(.83)" fill="none" stroke="#12a9d3" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M42 201c-18-43-2-94 37-119 35-22 83-19 113 8-42-19-89-4-108 34-19 38-4 84 34 103 17 9 38 12 57 8-48 24-108 8-133-34Z" fill="#123d69"/>
+<path d="M90 197c-18-31-9-72 20-92 19-13 44-16 66-7-30 1-55 20-61 48-6 25 6 52 29 65-22 0-43-4-54-14Z" fill="#12a9d3"/>
+<path d="M116 201c37-17 84-18 124-6 36 11 62 29 87 57-40-19-72-29-111-29-37 0-70 8-100-22Z" fill="#12a9d3"/>
+</g>
+<text x="256" y="385" text-anchor="middle" font-family="Arial,sans-serif" font-size="68" font-weight="800" letter-spacing="2" fill="#123d69">BANG <tspan fill="#12a9d3">NET</tspan></text>
+<text x="256" y="421" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" letter-spacing="4" fill="#123d69">Provide The Best Cloud Service</text>
+</svg>
