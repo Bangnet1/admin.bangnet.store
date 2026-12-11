@@ -1,4 +1,4 @@
-const CACHE_NAME = "bangnet-admin-v4";
+const CACHE_NAME = "bangnet-admin-v5";
 const APP_SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icons/icon-192.png"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
@@ -28,7 +28,7 @@ self.addEventListener("push", event => {
   let data = { title: "Bangnet Store Admin", body: "Ada aktivitas baru pada toko.", url: "/" };
   try { if (event.data) data = { ...data, ...event.data.json() }; } catch {}
   event.waitUntil(self.registration.showNotification(data.title, {
-    body: data.body, icon: "/icons/bangnet-pwa.svg", badge: "/icons/bangnet-pwa.svg",
+    body: data.body, icon: "/icons/icon-192.png", badge: "/icons/icon-192.png",
     tag: data.tag || "bangnet-admin", data: { url: data.url || "/" }, renotify: true
   }));
 });
