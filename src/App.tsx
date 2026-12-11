@@ -42,7 +42,8 @@ export default function App(){
   const fallback=window.setInterval(()=>{void loadOrders()},30000);
   return()=>{window.clearInterval(fallback);void db.removeChannel(channel)};
  },[isAdmin,loadOrders]);
- useEffect(()=>{const syncTabFromHash=()=>{const hash=window.location.hash.replace(/^#\\/?/,"").split(/[?&]/)[0];if(hash==="overview"||hash==="products"||hash==="orders"||hash==="customers")setTab(hash)};window.addEventListener("hashchange",syncTabFromHash);return()=>window.removeEventListener("hashchange",syncTabFromHash)},[]);\n useEffect(()=>{try{localStorage.setItem("bangnet_admin_last_tab",tab)}catch{}},[tab]);
+ useEffect(()=>{const syncTabFromHash=()=>{const hash=window.location.hash.replace(/^#\/?/,"").split(/[?&]/)[0];if(hash==="overview"||hash==="products"||hash==="orders"||hash==="customers")setTab(hash)};window.addEventListener("hashchange",syncTabFromHash);return()=>window.removeEventListener("hashchange",syncTabFromHash)},[]);
+ useEffect(()=>{try{localStorage.setItem("bangnet_admin_last_tab",tab)}catch{}},[tab]);
  const active=products.filter(p=>!p.archived),out=active.filter(p=>p.stock===0).length,low=active.filter(p=>p.stock>0&&p.stock<=5).length;
  const paidOrders=orders.filter(o=>o.status==="paid");
  const revenue=paidOrders.reduce((s,o)=>s+Number(o.total_amount||0),0);
