@@ -11,10 +11,10 @@ type SendStatus = "process" | "success" | "failed";
 type MarketingTemplate = { id:string; name:string; content:string };
 
 const defaultMarketingTemplates:MarketingTemplate[] = [
- {id:"promo-produk",name:"Promo produk digital",content:"Halo {nama}! 👋\nAda promo menarik untuk produk digital di Bangnet Store. Yuk cek penawaran kami di {link}\n\nInfo produk: {produk}\n\nJika tidak ingin menerima pesan promosi, balas STOP."},
- {id:"promo-internet",name:"Promo paket internet",content:"Halo {nama}! 👋\nSedang mencari paket internet? Bangnet Store punya pilihan paket menarik untuk kebutuhanmu.\n\nLihat katalog dan pilih paket di {link}\n\nJika tidak ingin menerima pesan promosi, balas STOP."},
- {id:"follow-up",name:"Follow-up calon pelanggan",content:"Halo {nama}, apa kabar? 😊\nKami ingin menindaklanjuti ketertarikan Anda pada {produk}. Jika masih membutuhkan informasi, silakan kunjungi {link}.\n\nJika tidak ingin menerima pesan promosi, balas STOP."},
- {id:"pelanggan-lama",name:"Penawaran pelanggan",content:"Halo {nama}! Terima kasih telah menggunakan layanan Bangnet Store. 🙏\nAda pilihan produk dan penawaran terbaru yang mungkin cocok untuk Anda. Cek di {link}\n\nJika tidak ingin menerima pesan promosi, balas STOP."}
+ {id:"promo-produk",name:"Promo produk digital",content:"Halo {nama}! 👋\nAda promo menarik untuk produk digital di Bangnet Store. Yuk cek penawaran kami\n\nInfo produk: {produk}\n\nJika tidak ingin menerima pesan promosi, balas STOP."},
+ {id:"promo-internet",name:"Promo paket internet",content:"Halo {nama}! 👋\nSedang mencari paket internet? Bangnet Store punya pilihan paket menarik untuk kebutuhanmu.\n\nLihat katalog dan pilih paket\n\nJika tidak ingin menerima pesan promosi, balas STOP."},
+ {id:"follow-up",name:"Follow-up calon pelanggan",content:"Halo {nama}, apa kabar? 😊\nKami ingin menindaklanjuti ketertarikan Anda pada {produk}. Jika masih membutuhkan informasi, silakan balas pesan ini.\n\nJika tidak ingin menerima pesan promosi, balas STOP."},
+ {id:"pelanggan-lama",name:"Penawaran pelanggan",content:"Halo {nama}! Terima kasih telah menggunakan layanan Bangnet Store. 🙏\nAda pilihan produk dan penawaran terbaru yang mungkin cocok untuk Anda.\n\nJika tidak ingin menerima pesan promosi, balas STOP."}
 ];
 
 const normalizePhone = (value:string) => {
@@ -41,8 +41,7 @@ export default function Broadcast({db,orders,subscriptions,onNotice}:{db:Supabas
  const [phoneList,setPhoneList] = useState("");
  const [newPhoneNumbers,setNewPhoneNumbers] = useState<string[]>([]);
  const [sendStatuses,setSendStatuses] = useState<Record<string,SendStatus>>({});
- const [message,setMessage] = useState("Halo {nama}! 👋\nAda promo menarik dari Bangnet Store. Yuk cek produk digital kami di {link}\n\nJika tidak ingin menerima pesan promosi, balas STOP.");
- const [link,setLink] = useState("https://toko.bangnet.store");
+ const [message,setMessage] = useState("Halo {nama}! 👋\nAda promo menarik dari Bangnet Store. Yuk cek produk digital kami.\n\nJika tidak ingin menerima pesan promosi, balas STOP.");
  const [templates,setTemplates] = useState<MarketingTemplate[]>(readTemplates);
  const [templateName,setTemplateName] = useState("");
  const [templateDraft,setTemplateDraft] = useState("");
@@ -86,7 +85,7 @@ export default function Broadcast({db,orders,subscriptions,onNotice}:{db:Supabas
 
  const rendered = (r:Recipient) => message
   .replace(/\{nama\}/g,r.name && r.name !== r.phone ? r.name : "Pelanggan")
-  .replace(/\{link\}/g,link.trim())
+  .replace(/\{link\}/g,"")
   .replace(/\{produk\}/g,r.detail || "produk Bangnet Store");
 
  function addPhoneList(e:FormEvent<HTMLFormElement>) {
@@ -117,7 +116,6 @@ export default function Broadcast({db,orders,subscriptions,onNotice}:{db:Supabas
 
  function openWhatsApp(r:Recipient) {
   if (!message.trim()) { onNotice("Isi pesan WhatsApp terlebih dahulu."); return; }
-  if (!link.trim()) { onNotice("Isi link toko terlebih dahulu."); return; }
   const url = "https://wa.me/" + r.normalized + "?text=" + encodeURIComponent(rendered(r));
   window.open(url,"_blank","noopener,noreferrer");
   setSendStatus(r.normalized,"success");
@@ -209,21 +207,20 @@ export default function Broadcast({db,orders,subscriptions,onNotice}:{db:Supabas
     <div className="mb-3 flex items-center justify-between"><h3 className="font-bold text-sm">{editingTemplateId ? "Edit template" : "Tambah template baru"}</h3><button type="button" onClick={() => setShowTemplateEditor(false)} className="rounded-lg p-1 text-slate-400"><X size={17}/></button></div>
     <label className="block text-xs font-semibold text-slate-300">Nama template<input value={templateName} onChange={e => setTemplateName(e.target.value)} maxLength={80} className="mt-2 w-full rounded-xl border border-line bg-panel px-3 py-3 text-sm" placeholder="Contoh: Promo akhir bulan"/></label>
     <label className="mt-3 block text-xs font-semibold text-slate-300">Isi pesan<textarea rows={7} maxLength={3000} value={templateDraft} onChange={e => setTemplateDraft(e.target.value)} className="mt-2 w-full rounded-xl border border-line bg-panel px-3 py-3 text-sm leading-6" placeholder="Tulis pesan marketing..."/></label>
-    <p className="mt-2 text-[10px] text-slate-500">Variabel tersedia: {"{nama}"}, {"{produk}"}, {"{link}"}.</p>
+    <p className="mt-2 text-[10px] text-slate-500">Variabel tersedia: {"{nama}"} dan {"{produk}"}.</p>
     <div className="mt-3 flex gap-2"><button type="button" onClick={saveTemplate} className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2 text-xs font-bold"><Save size={14}/>Simpan template</button><button type="button" onClick={() => setShowTemplateEditor(false)} className="rounded-xl border border-line px-4 py-2 text-xs">Batal</button></div>
    </div></div>}
   </section>
   <section className="rounded-2xl border border-line bg-panel p-5">
    <div className="mb-3 flex items-center gap-2"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-mint/10 text-sm font-black text-mint">3</span><h2 className="font-bold">Periksa pesan dan kirim melalui WhatsApp</h2></div>
-   <label className="block text-xs font-semibold text-slate-300">Link toko<input value={link} onChange={e => setLink(e.target.value)} className="mt-2 w-full rounded-xl border border-line bg-ink px-3 py-3 text-sm"/></label>
    <label className="mt-3 block text-xs font-semibold text-slate-300">Isi pesan<textarea rows={7} maxLength={3000} value={message} onChange={e => setMessage(e.target.value)} className="mt-2 w-full resize-y rounded-xl border border-line bg-ink px-3 py-3 text-sm leading-6"/></label>
-   <p className="mt-2 text-[10px] text-slate-500">Variabel otomatis: {"{nama}"}, {"{produk}"}, dan {"{link}"}. Pesan dibuka di WhatsApp sebagai draft; admin tetap menekan tombol Kirim di WhatsApp.</p>
+   <p className="mt-2 text-[10px] text-slate-500">Variabel otomatis: {"{nama}"} dan {"{produk}"}. Pesan dibuka di WhatsApp sebagai draft; admin tetap menekan tombol Kirim di WhatsApp.</p>
    <div className="mt-4 flex items-center gap-2"><MessageSquareText size={16} className="text-mint"/><span className="text-sm font-semibold">Daftar pengiriman ({recipients.length})</span></div>
    {recipients.length === 0 ? <div className="mt-3 rounded-xl border border-dashed border-line p-5 text-center text-sm text-slate-400">Masukkan nomor WhatsApp pada langkah 1 untuk memulai pengiriman.</div> :
     <div className="mt-3 space-y-2">{recipients.map(r => <div key={r.normalized} className="flex flex-col gap-2 rounded-xl border border-line bg-ink/40 p-3 sm:flex-row sm:items-center sm:gap-3">
      <div className="min-w-0 flex-1"><div className="font-semibold text-sm">{r.name} <span className="font-normal text-slate-400">· {r.normalized}</span></div><div className="mt-1 text-xs text-slate-400">{r.source}</div><div className={"mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold " + (sendStatuses[r.normalized] === "success" ? "bg-emerald-500/10 text-emerald-300" : sendStatuses[r.normalized] === "failed" ? "bg-rose-500/10 text-rose-300" : "bg-slate-500/10 text-slate-300")}><span className={"h-1.5 w-1.5 rounded-full " + (sendStatuses[r.normalized] === "success" ? "bg-emerald-400" : sendStatuses[r.normalized] === "failed" ? "bg-rose-400" : "bg-slate-400")}/>{statusLabel(r.normalized)}</div></div>
      <div className="flex flex-wrap gap-2">
-      <button type="button" onClick={() => openWhatsApp(r)} disabled={!message.trim() || !link.trim()} className="inline-flex items-center gap-2 rounded-lg bg-mint/10 px-3 py-2 text-xs font-bold text-mint"><Send size={13}/>Kirim via WhatsApp</button>
+      <button type="button" onClick={() => openWhatsApp(r)} disabled={!message.trim()} className="inline-flex items-center gap-2 rounded-lg bg-mint/10 px-3 py-2 text-xs font-bold text-mint"><Send size={13}/>Kirim via WhatsApp</button>
       <button type="button" onClick={() => setSendStatus(r.normalized,"success")} className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/30 px-3 py-2 text-xs text-emerald-300"><CircleCheck size={13}/>Berhasil</button>
       <button type="button" onClick={() => setSendStatus(r.normalized,"failed")} className="inline-flex items-center gap-1 rounded-lg border border-rose-500/30 px-3 py-2 text-xs text-rose-300"><CircleX size={13}/>Gagal</button>
      </div>
