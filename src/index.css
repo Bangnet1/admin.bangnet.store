@@ -1,1 +1,42 @@
-@tailwind base; @tailwind components; @tailwind utilities; :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#eef2ff;background:#0b1020;font-synthesis:none;text-rendering:optimizeLegibility}*{box-sizing:border-box}body{margin:0;min-width:320px;background:radial-gradient(circle at 80% -10%,rgba(99,102,241,.16),transparent 30%),#0b1020}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.55}::selection{background:#8b5cf6;color:white}
+@tailwind base; @tailwind components; @tailwind utilities; :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#eef2ff;background:#0b1020;font-synthesis:none;text-rendering:optimizeLegibility}*{box-sizing:border-box}body{margin:0;min-width:320px;background:#0b1020}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.55}::selection{background:#8b5cf6;color:white}
+/* Bangnet Admin — restrained premium dashboard system */
+:root{color-scheme:dark;--admin-surface:#111a2b;--admin-surface-raised:#151f32;--admin-border:#27344a;--admin-muted:#94a3b8;--admin-text:#e8edf5;--admin-accent:#8b5cf6;--admin-mint:#5eead4}
+html{scroll-behavior:smooth}
+body{color:var(--admin-text);letter-spacing:-.012em}
+button,input,select,textarea{transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid rgba(139,92,246,.75);outline-offset:2px}
+.admin-shell{background:#0b1020}
+.admin-sidebar{background:#101a2b!important;border-color:var(--admin-border)!important;box-shadow:8px 0 28px rgba(0,0,0,.12)}
+.admin-brand-mark{background:#7452d6!important;box-shadow:none!important}
+.admin-sidebar nav button{min-height:44px;border-radius:10px;font-weight:600;letter-spacing:0}
+.admin-sidebar nav button.admin-nav-active{background:rgba(139,92,246,.14)!important;color:#ddd2ff!important;box-shadow:inset 2px 0 0 #9b7af7}
+.admin-sidebar nav button:hover{background:rgba(255,255,255,.045)}
+.admin-sidebar .absolute.bottom-5{border-radius:14px!important;background:#141f31!important;border-color:var(--admin-border)!important}
+.admin-topbar{background:rgba(11,16,32,.96)!important;border-color:var(--admin-border)!important;box-shadow:0 1px 0 rgba(255,255,255,.015)}
+.admin-topbar>div:first-child>div>div:first-child{font-size:14px;font-weight:700;letter-spacing:-.02em}
+.admin-content{width:100%;padding-top:28px;padding-bottom:48px}
+.admin-content h1{letter-spacing:-.035em;line-height:1.15}
+.admin-content h2{letter-spacing:-.02em}
+.admin-content .rounded-2xl.border{border-color:var(--admin-border)!important;border-radius:15px!important;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.admin-content .rounded-xl.border{border-color:var(--admin-border)}
+.admin-content .bg-panel{background:var(--admin-surface)!important}
+.admin-content .bg-ink\/70{background:#0d1626!important}
+.admin-content .bg-ink\/\[\.04\]{background:rgba(255,255,255,.025)!important}
+.admin-content input,.admin-content select,.admin-content textarea{border-radius:10px!important;background:#0d1626}
+.admin-content input::placeholder,.admin-content textarea::placeholder{color:#64748b}
+.admin-content button.rounded-xl.bg-brand,.admin-content button.bg-brand{background:#7655d6!important;box-shadow:none!important}
+.admin-content button.rounded-xl.bg-brand:hover,.admin-content button.bg-brand:hover{background:#8464e4!important}
+.admin-content button.rounded-xl.border:hover{border-color:#53627c;background:rgba(255,255,255,.035)}
+.admin-content table{border-collapse:separate;border-spacing:0}
+.admin-content th{color:#9aa9bd;font-weight:600;letter-spacing:.02em}
+.admin-content td,.admin-content th{border-color:var(--admin-border)}
+@media(max-width:767px){
+ .admin-sidebar{width:min( min(86vw,320px),320px);padding:20px}
+ .admin-topbar{padding:12px 16px;gap:10px;align-items:center}
+ .admin-topbar>div:last-child{gap:6px}
+ .admin-content{padding:18px 14px 36px}
+ .admin-content h1{font-size:25px}
+ .admin-content .grid{min-width:0}
+ .admin-content .rounded-2xl.border{border-radius:13px!important}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
