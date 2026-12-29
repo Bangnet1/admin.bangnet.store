@@ -80,12 +80,13 @@ export default function App(){
  const {active,out,low}=useMemo(()=>{const active=products.filter(p=>!p.archived);return {active,out:active.filter(p=>p.stock===0).length,low:active.filter(p=>p.stock>0&&p.stock<=5).length}},[products]);
  const paidOrders=useMemo(()=>orders.filter(o=>o.status==="paid"),[orders]);
  const revenue=useMemo(()=>paidOrders.reduce((s,o)=>s+Number(o.total_amount||0),0),[paidOrders]);
+ const productById=useMemo(()=>new Map(products.map(product=>[product.id,product])),[products]);
  const profitSummary=useMemo(()=>{
   let costTotal=0,missing=0;
   for(const order of paidOrders){
    for(const item of (Array.isArray(order.items)?order.items:[])){
     const qty=Math.max(0,Number(item.quantity)||0);
-    const product=products.find(p=>p.id===Number(item.product_id));
+    const product=productById.get(Number(item.product_id));
     const snapshotCost=item.cost_per_unit??item.unit_cost??item.cost;
     let unitCost:number|undefined=Number.isFinite(Number(snapshotCost))&&snapshotCost!==undefined&&snapshotCost!==null?Number(snapshotCost):undefined;
     if(unitCost===undefined&&product){
@@ -100,7 +101,7 @@ export default function App(){
    }
   }
   return {costTotal,missing,profit:revenue-costTotal};
- },[paidOrders,products,revenue]);
+ },[paidOrders,productById,revenue]);
  const productCategories=useMemo(()=>Array.from(new Set([...categories,...products.map(p=>p.category)].filter(Boolean))).sort((a,b)=>a.localeCompare(b,"id")),[products,categories]);
  const filteredProducts=useMemo(()=>{const list=products.filter(p=>(p.name+" "+p.category).toLowerCase().includes(search.toLowerCase())&&(productCategoryFilter==="all"||p.category===productCategoryFilter)&&(productStatusFilter==="all"||(productStatusFilter==="active"?!p.archived:p.archived))&&(productStockFilter==="all"||(productStockFilter==="out"?p.stock===0:productStockFilter==="low"?p.stock>0&&p.stock<=5:p.stock>5)));return list.sort((a,b)=>productSort==="name"?a.name.localeCompare(b.name,"id"):productSort==="price_asc"?a.price-b.price:productSort==="price_desc"?b.price-a.price:productSort==="stock_asc"?a.stock-b.stock:new Date(b.created_at).getTime()-new Date(a.created_at).getTime())},[products,search,productCategoryFilter,productStatusFilter,productStockFilter,productSort]);
  const [orderQuickFilter,setOrderQuickFilter]=useState<"all"|"awaiting_shipment"|"delivered"|"pending">("all");
